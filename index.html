@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mason's Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0b1a2e; --bg-card: rgba(255,255,255,0.04); --bg-card-hover: rgba(255,255,255,0.07);
+  --bg-inner: rgba(255,255,255,0.03); --border: rgba(255,255,255,0.08);
+  --text: #e8edf4; --text-dim: #7a8ba5; --text-muted: #4a5d78;
+  --accent: #4fc3f7; --accent-warm: #ffb74d; --accent-green: #66bb6a;
+  --accent-red: #ef5350; --accent-purple: #b39ddb;
+  --font-display: 'Libre Baskerville', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --radius: 12px; --radius-sm: 8px;
+}
+[data-theme="light"] {
+  --bg: #f0f4f8; --bg-card: rgba(255,255,255,0.75); --bg-card-hover: rgba(255,255,255,0.9);
+  --bg-inner: rgba(0,0,0,0.04); --border: rgba(0,0,0,0.08);
+  --text: #1a2a3a; --text-dim: #5a6a7a; --text-muted: #8a9aaa;
+  --accent: #0288d1; --accent-warm: #f57c00; --accent-green: #2e7d32;
+  --accent-red: #c62828; --accent-purple: #6a1b9a;
+}
+html, body { height: 100%; overflow: hidden; }
+body { font-family: var(--font-body); color: var(--text); -webkit-font-smoothing: antialiased; }
+.sky-bg { position: fixed; inset: 0; z-index: 0; transition: background 60s linear; background: linear-gradient(180deg, #0b1a2e 0%, #0f2240 100%); }
+.sky-bg::after { content:''; position:absolute; inset:0; background: radial-gradient(ellipse at 20% 0%, rgba(79,195,247,0.05) 0%, transparent 60%), radial-gradient(ellipse at 80% 100%, rgba(79,195,247,0.03) 0%, transparent 50%); pointer-events:none; }
+.app { position:relative; z-index:1; height:100vh; display:flex; flex-direction:column; padding:14px 20px; }
+.header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-shrink:0; }
+.header-left h1 { font-family:var(--font-display); font-size:22px; font-weight:700; letter-spacing:-0.3px; }
+.header-left .subtitle { font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.5px; }
+.header-right { display:flex; align-items:center; gap:14px; }
+.clock .time { font-size:30px; font-weight:300; letter-spacing:-1px; line-height:1; text-align:right; }
+.clock .date { font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.5px; text-align:right; }
+.theme-toggle { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:5px 12px; color:var(--text-dim); font-family:var(--font-body); font-size:13px; cursor:pointer; transition:background 0.2s,color 0.2s; }
+.theme-toggle:hover { background:var(--bg-card-hover); color:var(--text); }
+.main { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:12px; min-height:0; }
+.col { display:flex; flex-direction:column; gap:12px; min-height:0; }
+.card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); transition:background 0.3s,border-color 0.3s; overflow:hidden; }
+.card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.card-title { display:flex; align-items:center; gap:7px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--text-dim); }
+.card-icon { width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.card-badge { font-size:10px; padding:3px 8px; border-radius:6px; background:var(--bg-inner); color:var(--text-dim); font-weight:500; }
+.weather-top { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+.weather-emoji { font-size:38px; line-height:1; }
+.weather-info .temp { font-size:40px; font-weight:300; letter-spacing:-2px; line-height:1; }
+.weather-info .temp .deg { font-size:18px; color:var(--text-dim); }
+.weather-info .desc { font-size:14px; font-weight:500; margin-top:2px; }
+.weather-info .feels { font-size:12px; color:var(--text-dim); }
+.weather-stats { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+.ws { text-align:center; padding:8px 3px; border-radius:var(--radius-sm); background:var(--bg-inner); }
+.ws .ws-label { font-size:9px; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-muted); margin-bottom:3px; }
+.ws .ws-value { font-size:15px; font-weight:600; }
+.ws .ws-unit { font-size:10px; color:var(--text-dim); font-weight:400; }
+.forecast-strip { display:flex; gap:5px; margin-top:10px; }
+.fd { flex:1; text-align:center; padding:8px 3px; border-radius:var(--radius-sm); background:var(--bg-inner); }
+.fd .fd-day { font-size:10px; font-weight:600; color:var(--text-dim); text-transform:uppercase; margin-bottom:3px; }
+.fd .fd-emoji { font-size:20px; }
+.fd .fd-temp { font-size:13px; font-weight:600; }
+.fd .fd-temp span { color:var(--text-dim); font-weight:400; }
+.fd .fd-rain { font-size:10px; color:var(--accent); }
+.tide-moon-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+.tide-now { display:flex; align-items:baseline; gap:8px; }
+.tide-now .level { font-size:36px; font-weight:300; color:var(--accent); line-height:1; letter-spacing:-1.5px; }
+.tide-now .unit { font-size:14px; color:var(--text-dim); }
+.tide-dir { font-size:12px; font-weight:600; padding:3px 8px; border-radius:6px; text-transform:uppercase; letter-spacing:0.3px; }
+.tide-dir.rising { background:rgba(102,187,106,0.15); color:var(--accent-green); }
+.tide-dir.falling { background:rgba(239,83,80,0.15); color:var(--accent-red); }
+.moon-mini { display:flex; align-items:center; gap:10px; text-align:right; }
+.moon-mini canvas { width:38px; height:38px; }
+.moon-mini .mm-name { font-size:13px; font-weight:600; }
+.moon-mini .mm-illum { font-size:10px; color:var(--text-dim); }
+.tide-svg-wrap { margin:6px -4px 0; }
+.tide-svg { display:block; width:100%; height:90px; }
+.tide-svg .area { fill:rgba(79,195,247,0.08); }
+.tide-svg .line { fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.tide-svg .now-line { stroke:rgba(255,255,255,0.15); stroke-width:1; stroke-dasharray:3,3; }
+.tide-svg .now-dot { fill:var(--accent); }
+.tide-svg text { fill:var(--text-muted); font-family:var(--font-body); font-size:10px; }
+[data-theme="light"] .tide-svg .area { fill:rgba(2,136,209,0.1); }
+[data-theme="light"] .tide-svg .now-line { stroke:rgba(0,0,0,0.15); }
+.tide-schedule { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:5px; margin-top:10px; }
+.te { display:flex; align-items:center; gap:6px; padding:7px 9px; border-radius:var(--radius-sm); background:var(--bg-inner); }
+.te .arrow { font-size:12px; }
+.te .arrow.high { color:var(--accent); }
+.te .arrow.low { color:var(--accent-warm); }
+.te .te-time { font-size:13px; font-weight:600; line-height:1.2; }
+.te .te-ht { font-size:10px; color:var(--text-dim); }
+.water-temp-row { display:flex; align-items:center; gap:10px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.water-temp-row .wt-label { color:var(--text-dim); text-transform:uppercase; font-size:10px; letter-spacing:0.3px; }
+.water-temp-row .wt-val { font-size:18px; font-weight:600; }
+.water-temp-row .wt-unit { font-size:11px; color:var(--text-dim); }
+.sun-row-inline { display:flex; align-items:center; gap:8px; }
+.sun-item-inline { display:flex; align-items:center; gap:5px; font-size:14px; }
+.sun-item-inline .si-icon { font-size:16px; }
+.sun-item-inline .si-time { font-weight:600; }
+.sun-daylight { color:var(--accent-warm); font-size:13px; font-weight:500; }
+.braves-top { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.braves-logo { height:36px; width:36px; }
+.braves-rec .rec-main { font-size:18px; font-weight:600; }
+.braves-rec .rec-detail { font-size:12px; color:var(--text-dim); }
+.braves-last10 { display:flex; gap:3px; }
+.l10 { width:22px; height:22px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; }
+.l10.w { background:rgba(102,187,106,0.2); color:var(--accent-green); }
+.l10.l { background:rgba(239,83,80,0.2); color:var(--accent-red); }
+.game-box { padding:10px 12px; border-radius:var(--radius-sm); background:var(--bg-inner); margin-bottom:8px; }
+.game-box .gb-label { font-size:9px; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-muted); margin-bottom:4px; }
+.game-box .gb-matchup { font-size:15px; font-weight:600; }
+.game-box .gb-detail { font-size:13px; color:var(--text-dim); }
+.game-box .gb-score { font-size:24px; font-weight:300; letter-spacing:-1px; }
+.game-box .gb-status { font-size:11px; font-weight:600; text-transform:uppercase; }
+.series-game { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.series-game:last-child { border-bottom:none; }
+.series-game .sg-opp { font-weight:500; }
+.series-game .sg-time { color:var(--text-dim); font-size:12px; }
+.countdown-row { display:flex; align-items:center; gap:14px; }
+.countdown-num { font-size:42px; font-weight:300; letter-spacing:-2px; line-height:1; }
+.countdown-info .cd-label { font-size:13px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.3px; }
+.countdown-info .cd-date { font-size:12px; color:var(--text-muted); }
+.todo-input-row { display:flex; gap:5px; margin-bottom:8px; }
+.todo-input { flex:1; background:var(--bg-inner); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 12px; color:var(--text); font-family:var(--font-body); font-size:14px; outline:none; }
+.todo-input::placeholder { color:var(--text-muted); }
+.todo-input:focus { border-color:var(--accent); }
+.todo-add-btn { background:var(--accent); border:none; border-radius:var(--radius-sm); padding:8px 14px; color:#fff; font-family:var(--font-body); font-size:13px; font-weight:600; cursor:pointer; }
+.todo-list { display:flex; flex-direction:column; gap:4px; max-height:200px; overflow-y:auto; scrollbar-width:thin; }
+.todo-item { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:var(--radius-sm); background:var(--bg-inner); font-size:14px; cursor:pointer; }
+.todo-item.done { opacity:0.4; text-decoration:line-through; }
+.todo-check { width:18px; height:18px; border-radius:4px; border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:11px; }
+.todo-item.done .todo-check { border-color:var(--accent-green); background:rgba(102,187,106,0.2); color:var(--accent-green); }
+.todo-text { flex:1; }
+.todo-del { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:15px; padding:0 4px; opacity:0; transition:opacity 0.15s; }
+.todo-item:hover .todo-del { opacity:1; }
+.todo-del:hover { color:var(--accent-red); }
+.links-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.link-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px 12px; border-radius:14px; background:var(--bg-inner); text-decoration:none; color:var(--text); font-size:13px; font-weight:600; transition:background 0.15s,transform 0.1s; position:relative; text-align:center; min-height:90px; }
+.link-item:hover { background:var(--bg-card-hover); transform:translateY(-1px); }
+.link-favicon { width:28px; height:28px; border-radius:7px; object-fit:contain; }
+.link-edit-btn { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:14px; padding:0 2px; }
+.link-edit-btn:hover { color:var(--text); }
+.link-add-row { display:none; grid-column:1/-1; gap:5px; margin-top:6px; }
+.link-add-row.show { display:flex; }
+.link-add-row input { flex:1; background:var(--bg-inner); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; color:var(--text); font-family:var(--font-body); font-size:13px; outline:none; }
+.link-add-row input::placeholder { color:var(--text-muted); }
+.link-add-row button { background:var(--accent); border:none; border-radius:var(--radius-sm); padding:8px 14px; color:#fff; font-family:var(--font-body); font-size:13px; font-weight:600; cursor:pointer; }
+.link-remove { display:none; position:absolute; top:-4px; right:-4px; width:18px; height:18px; border-radius:50%; background:var(--accent-red); color:#fff; border:none; font-size:11px; cursor:pointer; align-items:center; justify-content:center; line-height:1; }
+.links-edit-mode .link-remove { display:flex; }
+</style>
+</head>
+<body>
+<div class="sky-bg" id="skyBg"></div>
+<div class="app">
+  <div class="header">
+    <div class="header-left"><h1>Charleston, SC</h1><div class="subtitle">Mason's Dashboard</div></div>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 Dark</button>
+      <div class="clock"><div class="time" id="clockTime">--:--</div><div class="date" id="clockDate">---</div></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="card" id="weatherCard">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(255,183,77,0.15)">⛅</div> Weather</div><div class="card-badge" id="weatherBadge">--</div></div>
+        <div class="weather-top">
+          <div class="weather-emoji" id="weatherEmoji">🌤</div>
+          <div class="weather-info"><div class="temp"><span id="weatherTemp">--</span><span class="deg">°F</span></div><div class="desc" id="weatherDesc">Loading...</div><div class="feels">Feels like <span id="weatherFeels">--</span>°</div></div>
+          <div style="margin-left:auto;"><div class="sun-row-inline"><div class="sun-item-inline"><span class="si-icon">🌅</span><span class="si-time" id="sunRise">--</span></div><div class="sun-item-inline"><span class="si-icon">🌇</span><span class="si-time" id="sunSet">--</span></div></div><div class="sun-daylight" id="sunLength" style="text-align:right;margin-top:2px;">--</div></div>
+        </div>
+        <div class="weather-stats">
+          <div class="ws"><div class="ws-label">Humidity</div><div class="ws-value"><span id="weatherHumidity">--</span><span class="ws-unit">%</span></div></div>
+          <div class="ws"><div class="ws-label">Wind</div><div class="ws-value"><span id="weatherWind">--</span><span class="ws-unit"> mph</span></div></div>
+          <div class="ws"><div class="ws-label">Rain</div><div class="ws-value"><span id="weatherRain">--</span><span class="ws-unit">%</span></div></div>
+          <div class="ws"><div class="ws-label">UV</div><div class="ws-value"><span id="weatherUV">--</span></div></div>
+          <div class="ws"><div class="ws-label">Pressure</div><div class="ws-value"><span id="weatherPressure">--</span><span class="ws-unit"> in</span></div></div>
+          <div class="ws"><div class="ws-label">Vis</div><div class="ws-value"><span id="weatherVis">--</span><span class="ws-unit"> mi</span></div></div>
+        </div>
+        <div class="forecast-strip" id="forecastStrip"></div>
+      </div>
+      <div class="card" id="tidesCard">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(79,195,247,0.15)">🌊</div> Tides & Moon — Charleston Harbor</div></div>
+        <div class="tide-moon-top">
+          <div><div class="tide-now"><div class="level" id="tideLevel">--</div><div class="unit">ft</div><div class="tide-dir" id="tideDir">--</div></div></div>
+          <div class="moon-mini"><div><div class="mm-name" id="moonName">--</div><div class="mm-illum" id="moonIllum">--%</div></div><canvas id="moonCanvas" width="38" height="38" style="border-radius:50%;"></canvas></div>
+        </div>
+        <div class="tide-svg-wrap"><svg class="tide-svg" id="tideSvg" viewBox="0 0 700 80"></svg></div>
+        <div class="tide-schedule" id="tideSchedule"></div>
+        <div class="water-temp-row"><span class="wt-label">Water</span><span class="wt-val" id="waterTemp">--</span><span class="wt-unit">°F</span></div>
+      </div>
+      <div class="card" id="bravesCard">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(206,17,38,0.15)">⚾</div> Braves</div></div>
+        <div class="braves-top">
+          <img class="braves-logo" src="https://www.mlbstatic.com/team-logos/144.svg" alt="ATL">
+          <div class="braves-rec"><div class="rec-main" id="bravesRecord">--</div><div class="rec-detail" id="bravesDetail">Loading...</div></div>
+          <div class="braves-last10" id="bravesLast10" style="margin-left:auto;"></div>
+        </div>
+        <div id="bravesGames"></div>
+        <div id="bravesSeries"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" id="countdownCard">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(239,83,80,0.15)">📅</div> Tax Day</div></div>
+        <div class="countdown-row"><div class="countdown-num" id="countdownNum">--</div><div class="countdown-info"><div class="cd-label" id="countdownLabel">days remaining</div><div class="cd-date" id="countdownDate">April 15</div></div></div>
+      </div>
+      <div class="card" id="linksCard">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(79,195,247,0.15)">🔗</div> Quick Links</div><button class="link-edit-btn" id="linkEditBtn" onclick="toggleLinkEdit()">✏️</button></div>
+        <div class="links-grid" id="linksGrid"></div>
+        <div class="link-add-row" id="linkAddRow"><input type="text" id="linkNameInput" placeholder="Name"><input type="text" id="linkUrlInput" placeholder="https://..."><button onclick="addLink()">Add</button></div>
+      </div>
+      <div class="card" style="flex:1;display:flex;flex-direction:column;" id="todoCard">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(102,187,106,0.15)">✓</div> To-Do</div><div class="card-badge" id="todoBadge">0</div></div>
+        <div class="todo-input-row"><input class="todo-input" id="todoInput" type="text" placeholder="Add a task..." maxlength="120"><button class="todo-add-btn" onclick="addTodo()">Add</button></div>
+        <div class="todo-list" id="todoList" style="flex:1;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const LAT=32.7765,LON=-79.9311,NOAA_STATION='8665530',BRAVES_ID=144;
+const DEFAULT_LINKS=[{name:'UltraTax CS',url:'https://cs.thomsonreuters.com'},{name:'QuickBooks Online',url:'https://qbo.intuit.com'},{name:'IRS.gov',url:'https://www.irs.gov'},{name:'SC DOR',url:'https://dor.sc.gov'},{name:'EFTPS',url:'https://www.eftps.gov'},{name:'Braves MLB',url:'https://www.mlb.com/braves'}];
+function updateClock(){const n=new Date(),h=n.getHours()%12||12;document.getElementById('clockTime').textContent=h+':'+String(n.getMinutes()).padStart(2,'0')+(n.getHours()>=12?' PM':' AM');const d=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];document.getElementById('clockDate').textContent=d[n.getDay()]+', '+m[n.getMonth()]+' '+n.getDate();}
+updateClock();setInterval(updateClock,10000);
+function toggleTheme(){const l=document.documentElement.getAttribute('data-theme')==='light';document.documentElement.setAttribute('data-theme',l?'':'light');document.getElementById('themeToggle').textContent=l?'🌙 Dark':'☀️ Light';localStorage.setItem('dash-theme',l?'dark':'light');updateSkyGradient();}
+(function(){if(localStorage.getItem('dash-theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.getElementById('themeToggle').textContent='☀️ Light';}})();
+let sunriseTime=null,sunsetTime=null;
+function updateSkyGradient(){const el=document.getElementById('skyBg');if(document.documentElement.getAttribute('data-theme')==='light'){el.style.background='linear-gradient(180deg,#d4e6f8 0%,#f0f4f8 100%)';return;}if(!sunriseTime||!sunsetTime)return;const n=new Date(),mins=n.getHours()*60+n.getMinutes(),rise=sunriseTime.getHours()*60+sunriseTime.getMinutes(),set=sunsetTime.getHours()*60+sunsetTime.getMinutes();let t,b;if(mins<rise-60){t='#06101f';b='#0a1628';}else if(mins<rise-20){t='#0f1b33';b='#1a2744';}else if(mins<rise+10){t='#1a2744';b='#c4593a';}else if(mins<rise+40){t='#2c5080';b='#e8945a';}else if(mins<set-60){t='#3a7bd5';b='#6db3f2';}else if(mins<set-20){t='#3a6aaa';b='#d4854a';}else if(mins<set+10){t='#1f3050';b='#c4593a';}else if(mins<set+40){t='#14213d';b='#4a2040';}else{t='#06101f';b='#0a1628';}el.style.background=`linear-gradient(180deg,${t} 0%,${b} 100%)`;}
+setInterval(updateSkyGradient,60000);
+const WMO={0:'Clear',1:'Mostly Clear',2:'Partly Cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light Drizzle',53:'Drizzle',55:'Heavy Drizzle',61:'Light Rain',63:'Rain',65:'Heavy Rain',71:'Light Snow',73:'Snow',75:'Heavy Snow',80:'Light Showers',81:'Showers',82:'Heavy Showers',95:'Thunderstorm',96:'Thunderstorm',99:'Severe Storm'};
+const WEMO={0:'☀️',1:'🌤',2:'⛅',3:'☁️',45:'🌫',48:'🌫',51:'🌦',53:'🌧',55:'🌧',61:'🌧',63:'🌧',65:'🌧',71:'🌨',73:'❄️',75:'❄️',80:'🌦',81:'🌧',82:'⛈',95:'⛈',96:'⛈',99:'⛈'};
+async function fetchWeather(){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,pressure_msl,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York&forecast_days=6`);const d=await r.json();const c=d.current,dy=d.daily;document.getElementById('weatherTemp').textContent=Math.round(c.temperature_2m);document.getElementById('weatherFeels').textContent=Math.round(c.apparent_temperature);document.getElementById('weatherDesc').textContent=WMO[c.weather_code]||'--';document.getElementById('weatherEmoji').textContent=WEMO[c.weather_code]||'🌡';document.getElementById('weatherBadge').textContent=Math.round(c.temperature_2m)+'°F';document.getElementById('weatherHumidity').textContent=Math.round(c.relative_humidity_2m);document.getElementById('weatherWind').textContent=Math.round(c.wind_speed_10m);document.getElementById('weatherRain').textContent=dy.precipitation_probability_max?.[0]??'--';document.getElementById('weatherUV').textContent=dy.uv_index_max?Math.round(dy.uv_index_max[0]):'--';document.getElementById('weatherPressure').textContent=c.pressure_msl?(c.pressure_msl*0.02953).toFixed(1):'--';document.getElementById('weatherVis').textContent=c.visibility?(c.visibility/1609).toFixed(0):'--';if(dy.sunrise&&dy.sunset){sunriseTime=new Date(dy.sunrise[0]);sunsetTime=new Date(dy.sunset[0]);const f=t=>{const h=t.getHours()%12||12;return h+':'+String(t.getMinutes()).padStart(2,'0')+(t.getHours()>=12?'p':'a');};document.getElementById('sunRise').textContent=f(sunriseTime);document.getElementById('sunSet').textContent=f(sunsetTime);const diff=(sunsetTime-sunriseTime)/60000;document.getElementById('sunLength').textContent=Math.floor(diff/60)+'h '+Math.round(diff%60)+'m daylight';updateSkyGradient();}if(dy.time){const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];document.getElementById('forecastStrip').innerHTML=dy.time.slice(0,6).map((t,i)=>{const dt=new Date(t+'T12:00:00');const label=i===0?'Today':dn[dt.getDay()];const rain=dy.precipitation_probability_max[i];return`<div class="fd"><div class="fd-day">${label}</div><div class="fd-emoji">${WEMO[dy.weather_code[i]]||'🌡'}</div><div class="fd-temp">${Math.round(dy.temperature_2m_max[i])}° <span>${Math.round(dy.temperature_2m_min[i])}°</span></div>${rain>0?`<div class="fd-rain">🌧${rain}%</div>`:''}</div>`;}).join('');}}catch(e){console.warn('Weather:',e);}}
+async function fetchTides(){try{const today=new Date();const fmt=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;const begin=fmt(today);const ed=new Date(today);ed.setDate(ed.getDate()+2);const end=fmt(ed);const[hlR,prR]=await Promise.all([fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=${begin}&end_date=${end}&station=${NOAA_STATION}&product=predictions&datum=MLLW&time_zone=lst_ldt&units=english&interval=hilo&format=json`),fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=${begin}&end_date=${end}&station=${NOAA_STATION}&product=predictions&datum=MLLW&time_zone=lst_ldt&units=english&interval=6&format=json`)]);const hlD=await hlR.json();const prD=await prR.json();renderTides(hlD.predictions||[],prD.predictions||[]);}catch(e){console.warn('Tides:',e);}}
+function renderTides(hilo,predictions){const now=new Date();if(predictions.length>1){for(let i=0;i<predictions.length-1;i++){const t1=new Date(predictions[i].t),t2=new Date(predictions[i+1].t);if(now>=t1&&now<=t2){const p=(now-t1)/(t2-t1);const v=parseFloat(predictions[i].v)+p*(parseFloat(predictions[i+1].v)-parseFloat(predictions[i].v));document.getElementById('tideLevel').textContent=v.toFixed(1);break;}}}for(const h of hilo){if(new Date(h.t)>now){const r=h.type==='H';const el=document.getElementById('tideDir');el.textContent=r?'▲ Rising':'▼ Falling';el.className='tide-dir '+(r?'rising':'falling');break;}}if(predictions.length>2){const W=700,H=80,P=12;const vals=predictions.map(p=>parseFloat(p.v));const times=predictions.map(p=>new Date(p.t).getTime());const minV=Math.min(...vals),maxV=Math.max(...vals),rng=maxV-minV||1;const tS=times[0],tE=times[times.length-1],tR=tE-tS||1;const pts=predictions.map((p,i)=>({x:P+(times[i]-tS)/tR*(W-P*2),y:H-P-((vals[i]-minV)/rng)*(H-P*2)}));const pathD='M'+pts.map(p=>p.x+','+p.y).join(' L');const areaD=pathD+` L${pts[pts.length-1].x},${H} L${pts[0].x},${H} Z`;const nowX=P+(now.getTime()-tS)/tR*(W-P*2);let nowY=H/2;for(let i=0;i<pts.length-1;i++){if(pts[i].x<=nowX&&pts[i+1].x>=nowX){const f=(nowX-pts[i].x)/(pts[i+1].x-pts[i].x);nowY=pts[i].y+f*(pts[i+1].y-pts[i].y);break;}}let labels='';for(let h=0;h<=48;h+=4){const t=new Date(predictions[0].t);t.setHours(t.getHours()+h);if(t.getTime()>tE)break;const x=P+(t.getTime()-tS)/tR*(W-P*2);const hr=t.getHours()%12||12;labels+=`<text x="${x}" y="${H-1}" text-anchor="middle">${hr}${t.getHours()>=12?'p':'a'}</text>`;}let hlL='';for(const h of hilo){const ht=new Date(h.t).getTime();if(ht<tS||ht>tE)continue;const x=P+(ht-tS)/tR*(W-P*2);const v=parseFloat(h.v);const y=H-P-((v-minV)/rng)*(H-P*2);hlL+=`<text x="${x}" y="${y-6}" text-anchor="middle" style="font-size:7px;fill:var(--text-dim)">${v.toFixed(1)}ft</text>`;}document.getElementById('tideSvg').innerHTML=`<path class="area" d="${areaD}"/><path class="line" d="${pathD}"/><line class="now-line" x1="${nowX}" y1="0" x2="${nowX}" y2="${H}"/><circle class="now-dot" cx="${nowX}" cy="${nowY}" r="3.5"/>${labels}${hlL}`;}const todayStr=now.toDateString();const todayHilo=hilo.filter(h=>new Date(h.t).toDateString()===todayStr);const fmtT=d=>{const h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()>=12?' PM':' AM');};document.getElementById('tideSchedule').innerHTML=todayHilo.map(h=>{const t=new Date(h.t),isH=h.type==='H',past=t<now;return`<div class="te" style="${past?'opacity:0.4':''}"><div class="arrow ${isH?'high':'low'}">${isH?'▲':'▼'}</div><div><div class="te-time">${fmtT(t)}</div><div class="te-ht">${parseFloat(h.v).toFixed(1)}ft ${isH?'High':'Low'}</div></div></div>`;}).join('');}
+async function fetchWaterTemp(){try{const r=await fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&station=${NOAA_STATION}&product=water_temperature&units=english&time_zone=lst_ldt&format=json`);const d=await r.json();if(d.data?.[0])document.getElementById('waterTemp').textContent=Math.round(parseFloat(d.data[0].v));}catch(e){}}
+function getMoonPhase(date){let y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();if(m<3){y--;m+=12;}m++;let jd=365.25*y+30.6*m+d-694039.09;jd/=29.5305882;const b=parseInt(jd);const phase=jd-b;let name,illum;if(phase<0.0625){name='New Moon';illum=0;}else if(phase<0.1875){name='Waxing Crescent';illum=Math.round(phase*200);}else if(phase<0.3125){name='First Quarter';illum=50;}else if(phase<0.4375){name='Waxing Gibbous';illum=Math.round(50+(phase-0.3125)*400);}else if(phase<0.5625){name='Full Moon';illum=100;}else if(phase<0.6875){name='Waning Gibbous';illum=Math.round(100-(phase-0.5625)*400);}else if(phase<0.8125){name='Last Quarter';illum=50;}else if(phase<0.9375){name='Waning Crescent';illum=Math.round(50-(phase-0.8125)*400);}else{name='New Moon';illum=0;}return{phase,name,illum:Math.max(0,Math.min(100,illum))};}
+function drawMoon(phase){const c=document.getElementById('moonCanvas');const ctx=c.getContext('2d');const s=38,r=16,cx=s/2,cy=s/2;ctx.clearRect(0,0,s,s);ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#1a1a2e';ctx.fill();const sweep=Math.cos(phase*2*Math.PI);ctx.beginPath();for(let i=-r;i<=r;i++){const w=Math.sqrt(r*r-i*i);if(phase<0.5){ctx.moveTo(cx+w,cy+i);ctx.lineTo(cx+w*sweep,cy+i);}else{ctx.moveTo(cx-w,cy+i);ctx.lineTo(cx+w*sweep,cy+i);}}ctx.fillStyle='#e8e0d0';ctx.fill();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=0.5;ctx.stroke();}
+function renderMoon(){const mp=getMoonPhase(new Date());drawMoon(mp.phase);document.getElementById('moonName').textContent=mp.name;document.getElementById('moonIllum').textContent=mp.illum+'%';}
+async function fetchBraves(){try{const s=new Date().getFullYear();const r=await fetch(`https://statsapi.mlb.com/api/v1/schedule?teamId=${BRAVES_ID}&season=${s}&sportId=1&gameType=R&hydrate=linescore,decisions,probablePitcher`);const d=await r.json();renderBraves(d.dates||[]);}catch(e){console.warn('Braves:',e);}}
+function renderBraves(dates){const now=new Date();const ts=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');let w=0,l=0;const l10=[];let tg=null;const up=[];for(const dO of dates){for(const g of dO.games){const ih=g.teams.home.team.id===BRAVES_ID;const st=g.status?.detailedState;const iF=st==='Final';const iL=st==='In Progress'||st==='Live';if(iF){const ls=g.linescore;const us=ih?ls?.teams?.home?.runs:ls?.teams?.away?.runs;const them=ih?ls?.teams?.away?.runs:ls?.teams?.home?.runs;const won=us>them;if(won)w++;else l++;l10.push(won?'W':'L');}if(dO.date===ts||iL){const opp=ih?g.teams.away.team.name:g.teams.home.team.name;const tag=ih?'vs ':'@ ';if(iF){const ls=g.linescore;tg={type:'final',opp:tag+opp,us:ih?ls?.teams?.home?.runs:ls?.teams?.away?.runs,them:ih?ls?.teams?.away?.runs:ls?.teams?.home?.runs};}else if(iL){const ls=g.linescore;tg={type:'live',opp:tag+opp,us:ih?(ls?.teams?.home?.runs??0):(ls?.teams?.away?.runs??0),them:ih?(ls?.teams?.away?.runs??0):(ls?.teams?.home?.runs??0),inning:(ls?.isTopInning?'Top':'Bot')+' '+(ls?.currentInning||'')};}else{const gt=new Date(g.gameDate);const h=gt.getHours()%12||12;const pp=ih?g.teams.home.probablePitcher:g.teams.away.probablePitcher;tg={type:'upcoming',opp:tag+opp,time:h+':'+String(gt.getMinutes()).padStart(2,'0')+(gt.getHours()>=12?' PM':' AM'),pitcher:pp?(pp.lastName||'TBD'):'TBD'};}}if(dO.date>ts&&up.length<3){const opp=ih?g.teams.away.team.name:g.teams.home.team.name;const gt=new Date(g.gameDate);const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const h=gt.getHours()%12||12;up.push({opp:(ih?'vs ':'@ ')+opp,date:dn[gt.getDay()]+' '+(gt.getMonth()+1)+'/'+gt.getDate(),time:h+':'+String(gt.getMinutes()).padStart(2,'0')+(gt.getHours()>=12?'p':'a')});}}}document.getElementById('bravesRecord').textContent=w+' - '+l;document.getElementById('bravesDetail').textContent='Regular Season';const ll=l10.slice(-10);document.getElementById('bravesLast10').innerHTML=ll.map(r=>`<div class="l10 ${r.toLowerCase()}">${r}</div>`).join('');let gh='';if(tg){if(tg.type==='live')gh=`<div class="game-box"><div class="gb-label">Live</div><div class="gb-matchup">${tg.opp}</div><div class="gb-score">${tg.us} - ${tg.them}</div><div class="gb-status" style="color:var(--accent-green)">${tg.inning}</div></div>`;else if(tg.type==='final'){const wn=tg.us>tg.them;gh=`<div class="game-box"><div class="gb-label">Final</div><div class="gb-matchup">${tg.opp}</div><div class="gb-score">${tg.us} - ${tg.them}</div><div class="gb-status" style="color:${wn?'var(--accent-green)':'var(--accent-red)'}">${wn?'WIN':'LOSS'}</div></div>`;}else gh=`<div class="game-box"><div class="gb-label">Today</div><div class="gb-matchup">${tg.opp}</div><div class="gb-detail">${tg.time} · ${tg.pitcher}</div></div>`;}else gh=`<div class="game-box"><div class="gb-label">Today</div><div class="gb-detail" style="color:var(--text-muted)">No game</div></div>`;document.getElementById('bravesGames').innerHTML=gh;if(up.length){document.getElementById('bravesSeries').innerHTML=up.map(g=>`<div class="series-game"><span class="sg-opp">${g.opp}</span><span class="sg-time">${g.date} · ${g.time}</span></div>`).join('');}}
+function renderCountdown(){const now=new Date();const yr=now.getFullYear();let target=new Date(yr,3,15,23,59,59);if(now>target)target=new Date(yr+1,3,15,23,59,59);const days=Math.ceil((target-now)/(86400000));const el=document.getElementById('countdownNum');el.textContent=days;if(days<=0){el.textContent='TODAY';el.style.color='var(--accent-red)';document.getElementById('countdownLabel').textContent="IT'S TAX DAY";}else if(days<=7){el.style.color='var(--accent-red)';document.getElementById('countdownLabel').textContent='days remaining';}else if(days<=30){el.style.color='var(--accent-warm)';document.getElementById('countdownLabel').textContent='days remaining';}else{el.style.color='var(--accent-green)';document.getElementById('countdownLabel').textContent='days remaining';}document.getElementById('countdownDate').textContent='April 15, '+target.getFullYear();}
+function getTodos(){try{return JSON.parse(localStorage.getItem('dash-todos')||'[]');}catch{return[];}}
+function saveTodos(t){localStorage.setItem('dash-todos',JSON.stringify(t));}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function renderTodos(){const todos=getTodos();document.getElementById('todoBadge').textContent=todos.filter(t=>!t.done).length;document.getElementById('todoList').innerHTML=todos.map((t,i)=>`<div class="todo-item ${t.done?'done':''}" onclick="toggleTodo(${i})"><div class="todo-check">${t.done?'✓':''}</div><div class="todo-text">${esc(t.text)}</div><button class="todo-del" onclick="event.stopPropagation();deleteTodo(${i})">×</button></div>`).join('');}
+function addTodo(){const inp=document.getElementById('todoInput');const t=inp.value.trim();if(!t)return;const todos=getTodos();todos.push({text:t,done:false});saveTodos(todos);inp.value='';renderTodos();}
+function toggleTodo(i){const t=getTodos();if(t[i]){t[i].done=!t[i].done;saveTodos(t);renderTodos();}}
+function deleteTodo(i){const t=getTodos();t.splice(i,1);saveTodos(t);renderTodos();}
+document.getElementById('todoInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTodo();});
+let linkEditMode=false;
+function getLinks(){try{const s=localStorage.getItem('dash-links');return s?JSON.parse(s):[...DEFAULT_LINKS];}catch{return[...DEFAULT_LINKS];}}
+function saveLinks(l){localStorage.setItem('dash-links',JSON.stringify(l));}
+function renderLinks(){const links=getLinks();const g=document.getElementById('linksGrid');g.className='links-grid'+(linkEditMode?' links-edit-mode':'');g.innerHTML=links.map((l,i)=>{const domain=l.url.replace(/^https?:\/\//,'').replace(/\/.*/,'');return`<a class="link-item" href="${esc(l.url)}" target="_blank" rel="noopener"><img class="link-favicon" src="https://www.google.com/s2/favicons?domain=${domain}&sz=32" alt=""><span>${esc(l.name)}</span><button class="link-remove" onclick="event.preventDefault();removeLink(${i})">×</button></a>`;}).join('');document.getElementById('linkAddRow').className='link-add-row'+(linkEditMode?' show':'');}
+function toggleLinkEdit(){linkEditMode=!linkEditMode;document.getElementById('linkEditBtn').textContent=linkEditMode?'✓':'✏️';renderLinks();}
+function addLink(){const n=document.getElementById('linkNameInput').value.trim();let u=document.getElementById('linkUrlInput').value.trim();if(!n||!u)return;if(!u.startsWith('http'))u='https://'+u;const l=getLinks();l.push({name:n,url:u});saveLinks(l);document.getElementById('linkNameInput').value='';document.getElementById('linkUrlInput').value='';renderLinks();}
+function removeLink(i){const l=getLinks();l.splice(i,1);saveLinks(l);renderLinks();}
+async function loadAll(){await Promise.all([fetchWeather(),fetchTides(),fetchWaterTemp(),fetchBraves()]);renderMoon();renderCountdown();renderTodos();renderLinks();}
+loadAll();
+setInterval(fetchWeather,600000);setInterval(fetchBraves,120000);setInterval(fetchTides,900000);setInterval(fetchWaterTemp,1800000);setInterval(renderCountdown,3600000);
+</script>
+</body>
+</html>
